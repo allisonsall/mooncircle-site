@@ -1,74 +1,464 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mooncircle</title>
 <meta name="description" content="A daily tarot practice, aligned with the moon.">
+<meta property="og:title" content="Mooncircle">
+<meta property="og:description" content="A daily tarot practice, aligned with the moon.">
+<meta name="theme-color" content="#12110e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500&display=swap">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
 <style>
-  :root {
-    --ink: #0F0404;
-    --cream: #F6E9CB;
-    --gold: #B8997B;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: var(--cream);
-    color: var(--ink);
-    font-family: 'DM Sans', sans-serif;
-    text-align: center;
-    padding: 24px;
-  }
-  h1 {
-    font-family: 'EB Garamond', serif;
-    font-weight: 400;
-    font-size: clamp(40px, 8vw, 64px);
-    margin: 0 0 12px;
-    letter-spacing: -1px;
-  }
-  p {
-    font-size: 18px;
-    color: rgba(15,4,4,0.7);
-    margin: 0 0 32px;
-    max-width: 420px;
-    line-height: 1.5;
-  }
-  a {
-    color: var(--ink);
-    text-decoration: underline;
-    font-size: 15px;
-  }
-  .rule {
-    width: 32px;
-    height: 1px;
-    background: var(--gold);
-    margin: 24px 0;
-  }
-  nav {
-    display: flex;
-    gap: 24px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
+/* Layout: built from the Figma frame "Mooncircle Landing (desktop)". Night sky behind everything, a real 3D moon behind the hero headline, waitlist card, three-column features, the app screen, footer. 1240px content width, 160px between sections. Single dark brand theme by choice. */
+:root {
+  --off-black: #12110e;
+  --black: #0f0404;
+  --white: #ffffff;
+  --line: rgba(255, 255, 255, 0.2);
+  --muted: rgba(255, 255, 255, 0.72);
+  --field-line: #d9d9d9;
+  --placeholder: #acacac;
+  --f-display: "Marcellus", "Cormorant Garamond", Georgia, serif;
+  --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --content: 1240px;
+  --section: 160px;
+  color-scheme: dark;
+}
+html { background: var(--off-black); }
+body { background: var(--off-black); color: var(--white); font-family: var(--f-body); font-size: 16px; line-height: 1.55; overflow-x: hidden; }
+#stars { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
+.page { position: relative; z-index: 1; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: var(--content); margin: 0 auto; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+
+/* Nav */
+nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 28px; }
+.logo { width: 100px; height: auto; display: block; }
+.links { display: flex; align-items: center; gap: 32px; font-family: var(--f-display); font-size: 18px; line-height: 1.35; }
+.btn { font-family: var(--f-display); font-size: 18px; line-height: 1.35; border: 0; border-radius: 4px; padding: 12px; cursor: pointer; display: inline-block; }
+.btn:hover { text-decoration: none; }
+.btn { transition: background-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.btn-light:hover { background: var(--black); color: var(--white); box-shadow: inset 0 0 0 1px var(--white); }
+.btn-dark:hover { background: #3a2a24; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,.22), 0 8px 18px rgba(0,0,0,.2), 0 16px 32px rgba(0,0,0,.14); }
+.btn-dark:active { transform: translateY(0); background: var(--black); }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn-dark:hover { transform: none; } }
+.btn-light { background: var(--white); color: var(--black); }
+.btn-dark { background: var(--black); color: var(--white); box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 4px 10px rgba(0,0,0,.18), 0 10px 24px rgba(0,0,0,.12); }
+
+/* Hero */
+.hero { position: relative; display: grid; justify-items: center; }
+.moon-stage { position: relative; width: min(640px, 100%); aspect-ratio: 1; max-width: 100%; margin-top: -20px; display: grid; place-items: center; }
+#moon { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.moon-stage h1 { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 100vw; margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(44px, 7.5vw, 80px); line-height: 1.2; text-align: center; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.45), 0 2px 10px rgba(0,0,0,.4), 0 4px 32px rgba(0,0,0,.35); }
+
+.waitlist { width: min(578px, 100%); margin-top: 24px; background: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); color: var(--black); border-radius: 12px; padding: 4px; }
+.waitlist-inner { border: 1px solid var(--black); border-radius: 12px; padding: 40px; }
+.waitlist form { width: min(335px, 100%); margin: 0 auto; display: grid; gap: 24px; }
+.waitlist h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 24px; line-height: 1.3; }
+.field { display: grid; gap: 8px; }
+.field label { font-weight: 500; font-size: 14px; line-height: 1.5; }
+.field input { font: 400 18px/1.4 var(--f-body); color: var(--black); background: transparent; border: 0; border-bottom: 1px solid var(--black); border-radius: 0; padding: 4px 0 11px; width: 100%; box-sizing: border-box; transition: border-color .15s ease, box-shadow .15s ease; }
+.field input::placeholder { color: #8a8580; }
+.field input { transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease, padding .15s ease; }
+.field input:hover { border-bottom-color: var(--black); background: #f6efe2; padding-left: 10px; padding-right: 10px; border-radius: 4px 4px 0 0; cursor: text; }
+.field input:hover::placeholder { color: #5f5a55; }
+.field input:focus { background: #f6efe2; padding-left: 10px; padding-right: 10px; border-radius: 4px 4px 0 0; }
+@media (prefers-reduced-motion: reduce) { .field input { transition: none; } }
+.field input:focus { outline: none; border-bottom-color: var(--black); box-shadow: 0 1px 0 0 var(--black); }
+.field input[aria-invalid="true"] { border-bottom-color: #b3261e; box-shadow: 0 1px 0 0 #b3261e; }
+.field label { font-size: 15px; }
+.waitlist .btn { justify-self: center; }
+.note { margin: 0; font-size: 14px; text-align: center; }
+.note[data-kind="error"] { color: #b3261e; }
+
+/* Features */
+.features { margin-top: var(--section); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; row-gap: 40px; }
+.feature { display: grid; grid-template-rows: 380px auto; row-gap: 40px; min-width: 0; }
+.art { display: grid; place-items: center; }
+.card-flip { width: 146px; aspect-ratio: 196 / 342; max-width: 100%; transform: rotate(-9.57deg); perspective: 1200px; cursor: pointer; border-radius: 4px; }
+.card-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+.card-flip:hover .card-inner, .card-flip:focus-visible .card-inner, .card-flip.flipped .card-inner { transform: rotateY(180deg); }
+.card-face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 4px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 0 24px rgba(255, 233, 180, .35), 0 12px 30px rgba(0,0,0,.5); }
+.card-front { object-fit: cover; }
+.card-back { transform: rotateY(180deg); background: #0d1e2d; overflow: hidden; }
+.card-back img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card-back::before, .card-back::after { content: ""; position: absolute; border: 0.5px solid rgba(255, 255, 255, .3); pointer-events: none; }
+.card-back::before { inset: 5px; }
+.card-back::after { inset: 7px; }
+@media (prefers-reduced-motion: reduce) { .card-inner { transition: opacity .01s; } }
+.round-art { width: 200px; }
+.breath { position: relative; width: 200px; height: 202px; cursor: pointer; border-radius: 24px; }
+.breath-svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+.breath-svg path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.breath.reset .breath-svg path { stroke-dashoffset: 1; transition: none; }
+.breath.draw .breath-svg path { transition: stroke-dashoffset 2.8s cubic-bezier(.45, 0, .25, 1) calc(var(--i) * 55ms); }
+.breath-glow { position: absolute; inset: -30%; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(161, 201, 201, .42), rgba(139, 132, 169, .18) 45%, transparent 70%); opacity: 0; transform: scale(.6); transition: transform 1.4s ease, opacity 1.4s ease; }
+.breath.glow-on .breath-glow { opacity: 1; transform: scale(1.1); transition: transform 4s cubic-bezier(.45, 0, .25, 1), opacity 1.5s ease; }
+.mini-moon { position: relative; width: 200px; height: 200px; cursor: pointer; border-radius: 50%; }
+.mini-moon canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.block { border-top: 1px solid var(--line); padding-top: 24px; display: grid; gap: 16px; align-content: start; }
+.block h3 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 36px; line-height: 1.2; }
+.block p { margin: 0; max-width: 40ch; }
+
+/* Clarity */
+.clarity { margin-top: var(--section); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 56px; }
+.clarity h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 40px; line-height: 1.3; text-align: center; text-wrap: balance; }
+.phone { position: relative; width: 375px; max-width: 100%; }
+.phone > img { width: 100%; height: auto; }
+.lunar-ring { position: absolute; left: 12.5333%; top: 24.1379%; width: 74.6667%; height: 51.7241%; transform-origin: 50% 50%; animation: lunar-spin 48s linear infinite; }
+@keyframes lunar-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .lunar-ring { animation: none; } }
+
+/* Footer */
+footer { margin-top: var(--section); padding-block: 72px 48px; display: grid; gap: 64px; }
+.foot-top { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.brand { display: grid; gap: 12px; justify-items: start; }
+.foot-links { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
+.foot-bottom { border-top: 1px solid var(--line); padding-top: 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12px; }
+
+/* Subpages: Support, Contact, Privacy, Terms */
+.subpage { padding-block: 96px 0; max-width: 720px; display: grid; gap: 28px; }
+.subpage .crumb { font-size: 14px; color: var(--muted); }
+.subpage h1 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(44px, 6vw, 64px); line-height: 1.1; }
+.subpage h2 { margin: 16px 0 0; font-family: var(--f-display); font-weight: 400; font-size: 28px; line-height: 1.25; }
+.subpage p { margin: 0; font-size: 18px; color: var(--muted); max-width: 60ch; }
+.subpage dl { margin: 0; display: grid; gap: 24px; }
+.subpage dt { font-family: var(--f-display); font-size: 22px; color: var(--white); }
+.subpage dd { margin: 6px 0 0; font-size: 16px; color: var(--muted); max-width: 60ch; }
+.inline-link { color: var(--white); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgba(255, 255, 255, .5); }
+.inline-link:hover { text-decoration-color: var(--white); }
+.email-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 20px; }
+.email-box .addr { color: var(--white); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: rgba(255, 255, 255, .4); font-family: var(--f-display); font-size: clamp(22px, 3.4vw, 32px); user-select: all; -webkit-user-select: all; word-break: break-all; }
+body.on-subpage main { display: none; }
+
+@media (max-width: 900px) {
+  .features { grid-template-columns: minmax(0, 1fr); }
+  .block { text-align: center; justify-items: center; }
+  .block p { margin-inline: auto; }
+  .feature { grid-template-rows: auto auto; }
+  .art { min-height: 280px; }
+  :root { --section: 112px; }
+}
+@media (max-width: 640px) {
+  .links a:not(.btn) { display: none; }
+  .moon-stage h1 { white-space: normal; font-size: 44px; line-height: 1.1; width: 9ch; max-width: 9ch; }
+  .btn { font-size: 16px; }
+  .waitlist-inner { padding: 32px 20px; }
+  .clarity h2 { font-size: 32px; }
+  .block h3 { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-  <h1>Mooncircle</h1>
-  <p>A daily tarot practice, aligned with the moon.</p>
-  <div class="rule"></div>
-  <nav>
-    <a href="/support">Support</a>
-    <a href="/privacy">Privacy</a>
-    <a href="/terms">Terms</a>
-  </nav>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="page">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a href="#top" aria-label="Mooncircle home">
+        <svg class="logo" viewBox="0 0 100 45" fill="none" role="img" aria-label="Moon Circle">
+          <path d="M99.8089 39.8432H99.9999L99.263 44.4011H84.8799V44.21C85.5622 43.9371 86.108 42.7362 86.108 41.7264V27.2068C86.108 26.1969 85.5622 24.9961 84.8799 24.7232V24.5321H98.4715L99.1811 29.09H99.0174C98.2532 27.0703 96.37 24.9688 91.9486 24.8869V33.293H94.6779C95.2237 33.293 96.6157 31.9557 96.9159 30.6729H97.0796V36.3225H96.9159C96.6157 35.0943 95.2783 33.7297 94.6779 33.7297H91.9486V44.0463C97.1342 43.9917 99.0174 41.8902 99.8089 39.8432Z" fill="white"/>
+          <path d="M82.7464 39.8432H82.9101L82.2005 44.4011H68.3359V44.21C69.0182 43.9371 69.5641 42.7362 69.5641 41.7264V27.2068C69.5641 26.1969 69.0182 24.9961 68.3359 24.7232V24.5321H76.6329V24.7232C75.9505 24.9961 75.4047 26.1969 75.4047 27.2068V44.0463H75.5139C80.0171 44.0463 81.9549 41.9175 82.7464 39.8432Z" fill="white"/>
+          <path d="M58.662 44.5921C54.2133 44.5921 49.7646 40.662 49.7646 34.3574C49.7646 29.0354 53.9404 24.3684 59.8083 24.3684C61.555 24.3684 64.0932 24.8869 66.0856 26.5518L64.3116 30.3727H64.0659C63.9567 29.9906 62.7832 24.8323 59.6445 24.8323C57.3793 24.8323 56.2603 27.971 56.3148 32.2559C56.3421 37.0048 58.3891 41.0168 62.019 41.0168C62.6467 41.0168 64.448 40.8804 66.1401 38.9426L66.2766 39.1336C65.1576 41.7537 63.1653 44.5921 58.662 44.5921Z" fill="white"/>
+          <path d="M42.7544 34.7122L46.9301 41.1533C47.7216 42.3269 48.1583 43.6642 49.5502 44.21V44.4011H41.1987V44.21C41.9083 43.9371 41.9356 43.2548 41.6081 42.7362L37.0775 35.6129H36.559V41.7264C36.559 42.7362 37.1048 43.9371 37.7872 44.21V44.4011H29.4902V44.21C30.1725 43.9371 30.7184 42.7362 30.7184 41.7264V27.2068C30.7184 26.1969 30.1725 24.9961 29.4902 24.7232V24.5321H37.678C43.2729 24.5321 46.9028 25.4055 46.9028 29.8542C46.9028 32.3378 45.047 33.8662 42.7544 34.7122ZM36.559 24.8596V35.2581H37.1321C38.4422 35.2581 40.7074 34.5212 40.7074 29.7723C40.7074 25.3236 38.4422 24.8596 36.9957 24.8596H36.559Z" fill="white"/>
+          <path d="M26.8682 44.4011H18.5713V44.21C19.2536 43.9371 19.7995 42.7362 19.7995 41.7264V27.2068C19.7995 26.1969 19.2536 24.9961 18.5713 24.7232V24.5321H26.8682V24.7232C26.1859 24.9961 25.64 26.1969 25.64 27.2068V41.7264C25.64 42.7362 26.1859 43.9371 26.8682 44.21V44.4011Z" fill="white"/>
+          <path d="M8.89735 44.5921C4.44868 44.5921 0 40.662 0 34.3574C0 29.0354 4.17575 24.3684 10.0436 24.3684C11.7904 24.3684 14.3286 24.8869 16.3209 26.5518L14.5469 30.3727H14.3013C14.1921 29.9906 13.0185 24.8323 9.87988 24.8323C7.61461 24.8323 6.49562 27.971 6.5502 32.2559C6.57749 37.0048 8.62443 41.0168 12.2543 41.0168C12.8821 41.0168 14.6834 40.8804 16.3755 38.9426L16.512 39.1336C15.393 41.7537 13.4006 44.5921 8.89735 44.5921Z" fill="white"/>
+          <path d="M91.8188 0.354806V0.163757H94.8756V0.354806C94.1659 0.982535 93.5655 2.23799 93.5655 3.82096V20.0327H93.3199L78.7184 5.40393V16.3755C78.7184 17.9585 79.3188 19.214 80.0284 19.8417V20.0327H76.9717V19.8417C77.7359 19.1321 78.2817 17.9585 78.2817 16.3755V5.29476C78.2817 1.8286 77.7086 0.655024 77.0263 0.382098V0.163757H81.3112L93.1288 11.6812V3.82096C93.1288 2.23799 92.583 1.06441 91.8188 0.354806Z" fill="white"/>
+          <path d="M64.2358 20.2238C58.4225 20.2238 54.083 15.8843 54.083 9.98907C54.083 4.31222 58.4225 0 64.2358 0C70.0491 0 74.3886 4.14847 74.3886 9.82532C74.3886 15.7205 70.0491 20.2238 64.2358 20.2238ZM64.2358 19.8144C66.0917 19.8144 67.8384 18.5589 67.8657 9.9072C67.893 1.74672 66.0917 0.409388 64.2358 0.409388C62.3799 0.409388 60.6059 1.74672 60.6332 9.9072C60.6605 18.5589 62.3799 19.8144 64.2358 19.8144Z" fill="white"/>
+          <path d="M41.4018 20.2238C35.5885 20.2238 31.249 15.8843 31.249 9.98907C31.249 4.31222 35.5885 0 41.4018 0C47.2151 0 51.5546 4.14847 51.5546 9.82532C51.5546 15.7205 47.2151 20.2238 41.4018 20.2238ZM41.4018 19.8144C43.2577 19.8144 45.0044 18.5589 45.0317 9.9072C45.059 1.74672 43.2577 0.409388 41.4018 0.409388C39.5459 0.409388 37.7719 1.74672 37.7992 9.9072C37.8265 18.5589 39.5459 19.8144 41.4018 19.8144Z" fill="white"/>
+          <path d="M28.671 0.163757V0.354806C27.9887 0.627731 27.4429 1.8286 27.4429 2.83843V17.3581C27.4429 18.3679 27.9887 19.5688 28.671 19.8417V20.0327H20.3741V19.8417C21.0564 19.5688 21.6023 18.3679 21.6023 17.3581V3.38428L14.9702 20.0327H14.7246L6.5641 2.40175V16.6758C6.5641 17.3854 7.16454 19.214 7.87414 19.8417V20.0327H4.81738V19.8417C5.58157 19.1321 6.12742 17.3854 6.12742 16.6758V2.83843C6.12742 1.8286 5.58157 0.627731 4.89926 0.354806V0.163757H11.777L17.4265 12.3635L22.2573 0.163757H28.671Z" fill="white"/>
+        </svg>
+      </a>
+      <div class="links">
+        <a href="#how-it-works">How it works</a>
+        <a href="#support">Support</a>
+        <a class="btn btn-light" href="#waitlist">Join the waitlist</a>
+      </div>
+    </nav>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="moon-stage">
+          <canvas id="moon" aria-hidden="true"></canvas>
+          <h1 id="hero-title">A modern tarot app</h1>
+        </div>
+
+        <div class="waitlist" id="waitlist">
+          <div class="waitlist-inner">
+          <form id="waitlist-form" novalidate>
+            <h2>Save your spot. Join the waitlist</h2>
+            <div class="field">
+              <label for="email">Your email</label>
+              <input id="email" name="email" type="email" placeholder="you@email.com" autocomplete="email" inputmode="email" required aria-describedby="note">
+            </div>
+            <button class="btn btn-dark" type="submit">Join the waitlist</button>
+            <p class="note" id="note" role="status" hidden></p>
+          </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="features" id="how-it-works" aria-label="What Mooncircle does">
+        <article class="feature">
+          <div class="art">
+            <div class="card-flip" id="card-flip" tabindex="0" role="button" aria-pressed="false" aria-label="The Moon tarot card. Turn it over to see the back.">
+              <div class="card-inner">
+                <img class="card-face card-front" src="img/moon-card.jpg" width="196" height="342" alt="The Moon tarot card">
+                <div class="card-face card-back"><img src="img/card-back-c3.jpg" width="481" height="840" alt="Back of a Mooncircle tarot card: the moon's phases in a circle with rays"></div>
+              </div>
+            </div>
+          </div>
+          <div class="block">
+            <h3>Daily tarot</h3>
+            <p>Get a personalized tarot reading every day. Then reflect on what it means for you, since you are the best interpreter.</p>
+          </div>
+        </article>
+        <article class="feature">
+          <div class="art"><div class="mini-moon" id="mini-moon" tabindex="0" role="img" aria-label="The moon. Hover or tap to move through its phases."><img class="round-art" src="img/moon-illustration.png" width="200" height="209" alt=""><canvas id="mini-canvas" aria-hidden="true"></canvas></div></div>
+          <div class="block">
+            <h3>Moon cycles</h3>
+            <p>Get daily forecasts of the moon and how it affects you and what you are feeling.</p>
+          </div>
+        </article>
+        <article class="feature">
+          <div class="art"><div class="breath" id="breath" tabindex="0" role="img" aria-label="Breathwork icon. Hover to breathe in."><span class="breath-glow" aria-hidden="true"></span><svg class="breath-svg" viewBox="0 0 199.786 201.111" fill="none" stroke="white" stroke-width="1.11111" stroke-miterlimit="10" aria-hidden="true"><path d="M199.231 34.3306C199.231 25.3729 195.672 16.7821 189.338 10.448C183.004 4.11397 174.413 0.555556 165.456 0.555556H34.3306C25.3729 0.555556 16.7821 4.11397 10.4481 10.448C4.11401 16.7821 0.555595 25.3729 0.555595 34.3306C0.542906 42.8462 3.75901 51.0499 9.5556 57.2881C12.1305 60.0421 13.5629 63.6715 13.5629 67.4418C13.5629 71.212 12.1305 74.8416 9.5556 77.5956C3.75864 83.8345 0.542522 92.0392 0.555595 100.556V100.556C0.542522 109.072 3.75864 117.277 9.5556 123.516C12.1303 126.269 13.5626 129.898 13.5626 133.668C13.5626 137.438 12.1303 141.067 9.5556 143.821C3.75928 150.06 0.54327 158.264 0.555595 166.781V166.781C0.555595 175.738 4.11401 184.329 10.4481 190.663C16.7821 196.997 25.3729 200.556 34.3306 200.556H165.456C174.413 200.556 183.004 196.997 189.338 190.663C195.672 184.329 199.231 175.738 199.231 166.781V166.781C199.243 158.264 196.027 150.06 190.231 143.821C187.656 141.067 186.224 137.438 186.224 133.668C186.224 129.898 187.656 126.269 190.231 123.516C196.028 117.277 199.244 109.072 199.231 100.556V100.556C199.244 92.0392 196.028 83.8345 190.231 77.5956C187.656 74.8416 186.223 71.212 186.223 67.4418C186.223 63.6715 187.656 60.0421 190.231 57.2881C196.027 51.0499 199.243 42.8462 199.231 34.3306V34.3306Z" pathLength="1" style="--i:0"/><path d="M194.445 37.3481C194.445 19.5431 180.038 5.11068 162.268 5.11068H37.3352C19.5627 5.11068 5.15518 19.5431 5.15518 37.3481C5.14243 45.4742 8.20809 53.3036 13.7352 59.2606C16.1885 61.8914 17.5527 65.3547 17.5527 68.9519C17.5527 72.549 16.1885 76.0124 13.7352 78.6431C8.20809 84.6001 5.14243 92.4295 5.15518 100.556C5.14243 108.682 8.20809 116.511 13.7352 122.468C16.1885 125.099 17.5527 128.562 17.5527 132.159C17.5527 135.757 16.1885 139.22 13.7352 141.851C8.20809 147.808 5.14243 155.637 5.15518 163.763C5.15518 181.568 19.5627 196.001 37.3352 196.001H162.265C180.038 196.001 194.445 181.568 194.445 163.763C194.458 155.637 191.392 147.808 185.865 141.851C183.413 139.219 182.05 135.756 182.05 132.159C182.05 128.563 183.413 125.099 185.865 122.468C191.392 116.511 194.458 108.682 194.445 100.556C194.458 92.4295 191.392 84.6001 185.865 78.6431C183.413 76.0118 182.05 72.5487 182.05 68.9519C182.05 65.355 183.413 61.8919 185.865 59.2606C191.392 53.3036 194.458 45.4742 194.445 37.3481V37.3481Z" pathLength="1" style="--i:1"/><path d="M189.66 40.3632C189.66 23.4107 175.967 9.66566 159.077 9.66566H40.3398C23.4473 9.66566 9.75479 23.4157 9.75479 40.3632C9.74186 48.099 12.6551 55.5535 17.9098 61.2307C20.2415 63.7382 21.5376 67.0354 21.5376 70.4595C21.5376 73.8836 20.2415 77.1806 17.9098 79.6881C12.6557 85.3657 9.74261 92.82 9.75479 100.556V100.556C9.74261 108.291 12.6557 115.746 17.9098 121.423C20.2415 123.931 21.5376 127.228 21.5376 130.652C21.5376 134.076 20.2415 137.373 17.9098 139.881C12.6551 145.558 9.74186 153.012 9.75479 160.748V160.748C9.75479 177.701 23.4473 191.446 40.3398 191.446H159.09C175.98 191.446 189.672 177.696 189.672 160.748C189.686 153.012 186.773 145.557 181.517 139.881C179.187 137.373 177.891 134.076 177.891 130.652C177.891 127.228 179.187 123.931 181.517 121.423C186.768 115.744 189.676 108.29 189.66 100.556V100.556C189.673 92.8198 186.76 85.3652 181.505 79.6881C179.174 77.1801 177.879 73.8832 177.879 70.4595C177.879 67.0358 179.174 63.7388 181.505 61.2307C186.761 55.5542 189.674 48.0992 189.66 40.3632Z" pathLength="1" style="--i:2"/><path d="M184.876 43.3807C184.876 27.2757 171.898 14.2208 155.888 14.2208H43.3457C27.3457 14.2208 14.3457 27.2757 14.3457 43.3807C14.3318 50.7256 17.0927 57.8048 22.0757 63.2008C24.2864 65.5847 25.5147 68.7158 25.5147 71.967C25.5147 75.2182 24.2864 78.3493 22.0757 80.7332C17.0968 86.1321 14.3396 93.2116 14.3557 100.556V100.556C14.3424 107.901 17.1032 114.981 22.0857 120.378C24.2964 122.762 25.5247 125.893 25.5247 129.144C25.5247 132.396 24.2964 135.527 22.0857 137.911C17.1027 143.307 14.3417 150.386 14.3557 157.731V157.731C14.3557 173.836 27.3357 186.891 43.3557 186.891H155.893C171.893 186.891 184.893 173.836 184.893 157.731C184.901 150.383 182.133 143.304 177.143 137.911C174.933 135.527 173.704 132.396 173.704 129.144C173.704 125.893 174.933 122.762 177.143 120.378C182.126 114.981 184.888 107.901 184.876 100.556V100.556C184.888 93.21 182.126 86.1306 177.143 80.7332C174.933 78.3493 173.704 75.2182 173.704 71.967C173.704 68.7158 174.933 65.5847 177.143 63.2008C182.126 57.8046 184.888 50.7257 184.876 43.3807V43.3807Z" pathLength="1" style="--i:3"/><path d="M180.091 46.3959C180.091 31.1459 167.828 18.7759 152.698 18.7759H46.3509C31.2209 18.7759 18.9584 31.1434 18.9584 46.3959C18.9439 53.3508 21.5513 60.0557 26.2609 65.1735C28.3499 67.4341 29.5102 70.3991 29.5102 73.4772C29.5102 76.5553 28.3499 79.5203 26.2609 81.7809C21.5517 86.8979 18.9442 93.6018 18.9584 100.556V100.556C18.9442 107.51 21.5517 114.214 26.2609 119.331C28.3499 121.592 29.5102 124.557 29.5102 127.635C29.5102 130.713 28.3499 133.678 26.2609 135.938C21.5513 141.056 18.9439 147.761 18.9584 154.716V154.716C18.9584 169.966 31.2084 182.336 46.3509 182.336H152.698C167.828 182.336 180.091 169.968 180.091 154.716C180.105 147.761 177.498 141.056 172.788 135.938C170.699 133.678 169.539 130.713 169.539 127.635C169.539 124.557 170.699 121.592 172.788 119.331C177.498 114.214 180.105 107.51 180.091 100.556V100.556C180.105 93.6018 177.498 86.8979 172.788 81.7809C170.699 79.5203 169.539 76.5553 169.539 73.4772C169.539 70.3991 170.699 67.4341 172.788 65.1735C177.498 60.0557 180.105 53.3508 180.091 46.3959Z" pathLength="1" style="--i:4"/><path d="M175.308 49.4127C175.308 35.0077 163.758 23.3302 149.51 23.3302H49.3555C35.1055 23.3302 23.558 35.0077 23.558 49.4127C23.5436 55.9765 25.9987 62.3056 30.4355 67.1427C32.403 69.28 33.4952 72.0788 33.4952 74.9839C33.4952 77.889 32.403 80.6879 30.4355 82.8252C25.9987 87.6624 23.5436 93.9914 23.558 100.555V100.555C23.5436 107.119 25.9987 113.448 30.4355 118.285C32.403 120.422 33.4952 123.221 33.4952 126.126C33.4952 129.032 32.403 131.83 30.4355 133.968C25.9987 138.805 23.5436 145.134 23.558 151.698V151.698C23.558 166.103 35.108 177.78 49.3555 177.78H149.51C163.76 177.78 175.308 166.103 175.308 151.698C175.323 145.133 172.867 138.804 168.428 133.968C166.46 131.83 165.368 129.032 165.368 126.126C165.368 123.221 166.46 120.422 168.428 118.285C172.867 113.449 175.323 107.119 175.308 100.555V100.555C175.323 93.9909 172.867 87.6615 168.428 82.8252C166.46 80.6879 165.368 77.889 165.368 74.9839C165.368 72.0788 166.46 69.28 168.428 67.1427C172.867 62.3065 175.323 55.977 175.308 49.4127V49.4127Z" pathLength="1" style="--i:5"/><path d="M170.523 52.4302C170.523 38.8752 159.685 27.8852 146.32 27.8852H52.3601C38.9926 27.8852 28.1576 38.8852 28.1576 52.4302C28.1424 58.6031 30.4452 64.5567 34.6101 69.1127C36.4546 71.126 37.4777 73.7573 37.4777 76.4877C37.4777 79.2182 36.4546 81.8495 34.6101 83.8627C30.4437 88.4218 28.1409 94.3791 28.1576 100.555V100.555C28.1427 106.729 30.4454 112.683 34.6101 117.24C36.4546 119.254 37.4777 121.885 37.4777 124.615C37.4777 127.346 36.4546 129.977 34.6101 131.99C30.4452 136.546 28.1424 142.5 28.1576 148.673C28.1576 162.228 38.9926 173.218 52.3601 173.218H146.32C159.685 173.218 170.523 162.218 170.523 148.673C170.537 142.5 168.233 136.546 164.068 131.99C162.223 129.977 161.2 127.346 161.2 124.615C161.2 121.885 162.223 119.254 164.068 117.24C168.233 112.683 170.537 106.729 170.523 100.555V100.555C170.537 94.3814 168.233 88.4271 164.068 83.8702C162.223 81.8569 161.2 79.2256 161.2 76.4952C161.2 73.7648 162.223 71.1334 164.068 69.1202C168.235 64.5625 170.539 58.606 170.523 52.4302V52.4302Z" pathLength="1" style="--i:6"/><path d="M165.738 55.4453C165.738 42.7403 155.616 32.4453 143.131 32.4453H55.3658C42.8783 32.4453 32.7583 42.7453 32.7583 55.4453C32.7434 61.2285 34.8936 66.8079 38.7858 71.0854C40.5131 72.9746 41.4709 75.4418 41.4709 78.0016C41.4709 80.5614 40.5131 83.0286 38.7858 84.9179C34.8931 89.194 32.7428 94.7728 32.7583 100.555V100.555C32.7428 106.338 34.8931 111.917 38.7858 116.193C40.5131 118.082 41.4709 120.549 41.4709 123.109C41.4709 125.669 40.5131 128.136 38.7858 130.025C34.8936 134.303 32.7434 139.882 32.7583 145.665V145.665C32.7583 158.37 42.8783 168.665 55.3658 168.665H143.143C155.628 168.665 165.751 158.365 165.751 145.665C165.766 139.882 163.615 134.303 159.723 130.025C157.996 128.136 157.038 125.669 157.038 123.109C157.038 120.549 157.996 118.082 159.723 116.193C163.611 111.915 165.757 106.336 165.738 100.555V100.555C165.754 94.7728 163.603 89.194 159.711 84.9179C157.984 83.0286 157.026 80.5614 157.026 78.0016C157.026 75.4418 157.984 72.9746 159.711 71.0854C163.603 66.8079 165.753 61.2285 165.738 55.4453Z" pathLength="1" style="--i:7"/><path d="M160.953 58.463C160.953 46.6055 151.545 36.9954 139.94 36.9954H58.3704C46.7654 36.9954 37.3704 46.6055 37.3704 58.463C37.3512 63.8536 39.3446 69.0574 42.9604 73.0555C44.5642 74.8224 45.4526 77.1231 45.4526 79.5092C45.4526 81.8954 44.5642 84.1961 42.9604 85.963C39.3401 89.9592 37.3421 95.1632 37.3579 100.556V100.556C37.3421 105.948 39.3401 111.152 42.9604 115.148C44.5642 116.915 45.4526 119.216 45.4526 121.602C45.4526 123.988 44.5642 126.289 42.9604 128.056C39.3401 132.052 37.3421 137.256 37.3579 142.648V142.648C37.3579 154.506 46.7654 164.116 58.3579 164.116H139.928C151.533 164.116 160.94 154.506 160.94 142.648C160.96 137.257 158.966 132.054 155.35 128.056C153.747 126.289 152.858 123.988 152.858 121.602C152.858 119.216 153.747 116.915 155.35 115.148C158.971 111.152 160.969 105.948 160.953 100.556V100.556C160.969 95.1632 158.971 89.9592 155.35 85.963C153.747 84.1961 152.858 81.8954 152.858 79.5092C152.858 77.1231 153.747 74.8224 155.35 73.0555C158.971 69.0593 160.969 63.8553 160.953 58.463Z" pathLength="1" style="--i:8"/><path d="M156.168 61.4805C156.168 50.4805 147.475 41.5504 136.753 41.5504H61.3725C50.65 41.5504 41.9575 50.473 41.9575 61.4805C41.944 66.4827 43.7922 71.3109 47.1425 75.0254C48.6249 76.6688 49.4454 78.8035 49.4454 81.0167C49.4454 83.2299 48.6249 85.3645 47.1425 87.008C43.7919 90.7233 41.9436 95.5524 41.9575 100.555V100.555C41.9436 105.558 43.7919 110.388 47.1425 114.103C48.6249 115.746 49.4454 117.881 49.4454 120.094C49.4454 122.307 48.6249 124.442 47.1425 126.085C43.795 129.801 41.9494 134.629 41.965 139.63V139.63C41.965 150.63 50.6575 159.56 61.38 159.56H136.76C147.483 159.56 156.175 150.638 156.175 139.63C156.191 134.629 154.345 129.801 150.998 126.085C149.515 124.442 148.695 122.307 148.695 120.094C148.695 117.881 149.515 115.746 150.998 114.103C154.343 110.385 156.186 105.556 156.168 100.555V100.555C156.183 95.5534 154.338 90.7244 150.99 87.008C149.508 85.3645 148.687 83.2299 148.687 81.0167C148.687 78.8035 149.508 76.6688 150.99 75.0254C154.338 71.3097 156.183 66.4817 156.168 61.4805V61.4805Z" pathLength="1" style="--i:9"/><path d="M151.393 64.4954C151.393 54.3379 143.416 46.1056 133.573 46.1056H64.3783C54.5383 46.1056 46.5583 54.3379 46.5583 64.4954C46.543 69.1058 48.2351 73.5587 51.3083 76.9954C52.6688 78.5156 53.4211 80.4841 53.4211 82.5242C53.4211 84.5644 52.6688 86.5329 51.3083 88.0531C48.234 91.4892 46.5418 95.9424 46.5583 100.553V100.553C46.5418 105.164 48.234 109.617 51.3083 113.053C52.6688 114.573 53.4211 116.542 53.4211 118.582C53.4211 120.622 52.6688 122.59 51.3083 124.111C48.2351 127.547 46.543 132 46.5583 136.611V136.611C46.5583 146.768 54.5383 155 64.3783 155H133.563C143.406 155 151.383 146.768 151.383 136.611C151.4 132 149.707 127.547 146.633 124.111C145.273 122.59 144.52 120.622 144.52 118.582C144.52 116.542 145.273 114.573 146.633 113.053C149.709 109.618 151.401 105.164 151.383 100.553V100.553C151.401 95.9422 149.709 91.4886 146.633 88.0531C145.273 86.5329 144.52 84.5644 144.52 82.5242C144.52 80.4841 145.273 78.5156 146.633 76.9954C149.711 73.5608 151.407 69.1074 151.393 64.4954Z" pathLength="1" style="--i:10"/><path d="M146.598 67.5132C146.598 58.2057 139.333 50.6607 130.373 50.6607H67.3934C58.4334 50.6607 51.1709 58.2057 51.1709 67.5132C51.154 71.7336 52.6939 75.8121 55.4959 78.9682C56.7353 80.3647 57.4198 82.1672 57.4198 84.0345C57.4198 85.9017 56.7353 87.7042 55.4959 89.1007C52.6931 92.2563 51.153 96.3351 51.1709 100.556V100.556C51.153 104.776 52.6931 108.855 55.4959 112.011C56.7353 113.407 57.4198 115.21 57.4198 117.077C57.4198 118.944 56.7353 120.747 55.4959 122.143C52.6939 125.299 51.154 129.378 51.1709 133.598C51.1709 142.906 58.4209 150.451 67.3934 150.451H130.393C139.353 150.451 146.618 142.906 146.618 133.598C146.635 129.378 145.095 125.299 142.293 122.143C141.053 120.747 140.368 118.944 140.368 117.077C140.368 115.209 141.053 113.407 142.293 112.011C145.096 108.855 146.636 104.776 146.618 100.556C146.636 96.3351 145.096 92.2563 142.293 89.1007C141.053 87.7047 140.368 85.902 140.368 84.0345C140.368 82.1669 141.053 80.3642 142.293 78.9682C145.088 75.8091 146.621 71.731 146.598 67.5132V67.5132Z" pathLength="1" style="--i:11"/><path d="M141.813 70.5283C141.813 62.0708 135.263 55.2158 127.185 55.2158H70.3926C62.3151 55.2158 55.7651 62.0708 55.7651 70.5283C55.7476 74.3586 57.1352 78.0623 59.6651 80.9382C60.783 82.2113 61.3994 83.8477 61.3994 85.542C61.3994 87.2362 60.783 88.8726 59.6651 90.1457C57.1356 93.0219 55.7481 96.7255 55.7651 100.556C55.7481 104.386 57.1356 108.09 59.6651 110.966C60.783 112.239 61.3994 113.875 61.3994 115.57C61.3994 117.264 60.783 118.9 59.6651 120.173C57.1352 123.049 55.7476 126.753 55.7651 130.583V130.583C55.7651 139.041 62.3151 145.896 70.3926 145.896H127.188C135.268 145.896 141.818 139.041 141.818 130.583C141.835 126.753 140.448 123.049 137.918 120.173C136.799 118.901 136.182 117.264 136.182 115.57C136.182 113.875 136.799 112.238 137.918 110.966C140.447 108.09 141.835 104.386 141.818 100.556V100.556C141.835 96.7255 140.447 93.0219 137.918 90.1457C136.799 88.8731 136.182 87.2365 136.182 85.542C136.182 83.8474 136.799 82.2109 137.918 80.9382C140.446 78.0615 141.832 74.3579 141.813 70.5283V70.5283Z" pathLength="1" style="--i:12"/><path d="M137.028 73.5558C137.028 65.9483 131.193 59.7808 123.995 59.7808H73.3929C66.1954 59.7808 60.3604 65.9483 60.3604 73.5558C60.3427 76.996 61.5779 80.3249 63.8354 82.9208C64.8317 84.07 65.3802 85.5399 65.3802 87.0608C65.3802 88.5818 64.8317 90.0517 63.8354 91.2009C61.5779 93.7968 60.3427 97.1257 60.3604 100.566V100.566C60.3427 104.006 61.5779 107.335 63.8354 109.931C64.8317 111.08 65.3802 112.55 65.3802 114.071C65.3802 115.592 64.8317 117.062 63.8354 118.211C61.5779 120.807 60.3427 124.136 60.3604 127.576V127.576C60.3604 135.183 66.1954 141.351 73.3929 141.351H123.995C131.193 141.351 137.028 135.183 137.028 127.576C137.046 124.136 135.81 120.807 133.553 118.211C132.557 117.062 132.008 115.592 132.008 114.071C132.008 112.55 132.557 111.08 133.553 109.931C135.81 107.335 137.046 104.006 137.028 100.566V100.566C137.046 97.1257 135.81 93.7968 133.553 91.2009C132.557 90.0517 132.008 88.5818 132.008 87.0608C132.008 85.5399 132.557 84.07 133.553 82.9208C135.81 80.3249 137.046 76.996 137.028 73.5558Z" pathLength="1" style="--i:13"/><path d="M132.243 76.5552C132.243 69.8052 127.123 64.3176 120.806 64.3176H76.3932C70.0757 64.3176 64.9557 69.7952 64.9557 76.5552C64.9379 79.6044 66.0209 82.5578 68.0057 84.8727C68.882 85.8981 69.3635 87.2026 69.3635 88.5514C69.3635 89.9002 68.882 91.2048 68.0057 92.2302C66.0209 94.5451 64.9379 97.4985 64.9557 100.548V100.548C64.9379 103.597 66.0209 106.55 68.0057 108.865C68.882 109.891 69.3635 111.195 69.3635 112.544C69.3635 113.893 68.882 115.197 68.0057 116.223C66.0209 118.538 64.9379 121.491 64.9557 124.54C64.9557 131.29 70.0757 136.778 76.3932 136.778H120.801C127.118 136.778 132.238 131.3 132.238 124.54C132.256 121.491 131.173 118.538 129.188 116.223C128.313 115.197 127.833 113.892 127.833 112.544C127.833 111.196 128.313 109.891 129.188 108.865C131.173 106.553 132.258 103.603 132.243 100.555V100.555C132.261 97.5059 131.178 94.5526 129.193 92.2377C128.318 91.2116 127.838 89.9074 127.838 88.559C127.838 87.2106 128.318 85.9062 129.193 84.8801C131.18 82.5632 132.263 79.607 132.243 76.5552V76.5552Z" pathLength="1" style="--i:14"/><path d="M127.457 79.5777C127.457 73.6702 123.052 68.8802 117.615 68.8802H79.3924C73.9574 68.8802 69.5499 73.6702 69.5499 79.5777C69.5324 82.2369 70.463 84.8154 72.1749 86.8503C72.9317 87.7511 73.3466 88.8899 73.3466 90.0665C73.3466 91.243 72.9317 92.382 72.1749 93.2828C70.4634 95.318 69.5328 97.8962 69.5499 100.555V100.555C69.5328 103.214 70.4634 105.793 72.1749 107.828C72.9317 108.729 73.3466 109.867 73.3466 111.044C73.3466 112.221 72.9317 113.359 72.1749 114.26C70.463 116.295 69.5324 118.874 69.5499 121.533V121.533C69.5499 127.44 73.9574 132.23 79.3924 132.23H117.605C123.042 132.23 127.447 127.44 127.447 121.533C127.466 118.874 126.536 116.295 124.825 114.26C124.068 113.359 123.653 112.221 123.653 111.044C123.653 109.867 124.068 108.729 124.825 107.828C126.539 105.794 127.473 103.215 127.457 100.555V100.555C127.475 97.8964 126.546 95.3182 124.835 93.2828C124.078 92.382 123.663 91.243 123.663 90.0665C123.663 88.8899 124.078 87.7511 124.835 86.8503C126.546 84.8151 127.476 82.2366 127.457 79.5777Z" pathLength="1" style="--i:15"/><path d="M122.673 82.5952C122.673 77.5352 118.983 73.4352 114.423 73.4352H82.4083C77.8533 73.4352 74.1583 77.5352 74.1583 82.5952C74.1403 84.8638 74.9188 87.0667 76.3583 88.8202C76.9896 89.5977 77.3342 90.5687 77.3342 91.5702C77.3342 92.5717 76.9896 93.5427 76.3583 94.3202C74.9192 96.0749 74.1408 98.2785 74.1583 100.548C74.1408 102.817 74.9192 105.02 76.3583 106.775C76.9896 107.553 77.3342 108.524 77.3342 109.525C77.3342 110.527 76.9896 111.498 76.3583 112.275C74.9188 114.029 74.1403 116.232 74.1583 118.5C74.1583 123.56 77.8508 127.66 82.4083 127.66H114.428C118.983 127.66 122.678 123.56 122.678 118.5C122.697 116.232 121.919 114.029 120.481 112.275C119.849 111.498 119.505 110.527 119.505 109.525C119.505 108.524 119.849 107.553 120.481 106.775C121.919 105.02 122.697 102.817 122.678 100.548C122.697 98.2788 121.919 96.0751 120.481 94.3202C119.849 93.5427 119.505 92.5717 119.505 91.5702C119.505 90.5687 119.849 89.5977 120.481 88.8202C121.918 87.0658 122.694 84.8629 122.673 82.5952V82.5952Z" pathLength="1" style="--i:16"/><path d="M117.893 85.6128C117.893 81.4028 114.913 77.9903 111.241 77.9903H85.4155C81.743 77.9903 78.7655 81.4028 78.7655 85.6128C78.7481 87.4911 79.3735 89.3189 80.538 90.7928C81.0495 91.447 81.3274 92.2536 81.3274 93.0841C81.3274 93.9145 81.0495 94.721 80.538 95.3752C79.3735 96.8491 78.7481 98.6769 78.7655 100.555C78.7481 102.434 79.3735 104.261 80.538 105.735C81.0495 106.39 81.3274 107.196 81.3274 108.026C81.3274 108.857 81.0495 109.663 80.538 110.318C79.3735 111.792 78.7481 113.619 78.7655 115.498C78.7655 119.708 81.743 123.12 85.4155 123.12H111.241C114.913 123.12 117.893 119.708 117.893 115.498C117.91 113.619 117.283 111.791 116.118 110.318C115.607 109.663 115.329 108.857 115.329 108.026C115.329 107.196 115.607 106.39 116.118 105.735C117.283 104.262 117.91 102.434 117.893 100.555V100.555C117.91 98.6766 117.283 96.8488 116.118 95.3752C115.607 94.721 115.329 93.9145 115.329 93.0841C115.329 92.2536 115.607 91.447 116.118 90.7928C117.283 89.3193 117.91 87.4914 117.893 85.6128V85.6128Z" pathLength="1" style="--i:17"/><path d="M113.106 88.628C113.106 85.268 110.841 82.5454 108.048 82.5454H88.4181C85.6256 82.5454 83.3631 85.268 83.3631 88.628C83.3453 90.117 83.8189 91.5703 84.7106 92.763C85.1003 93.2931 85.3104 93.9338 85.3104 94.5917C85.3104 95.2496 85.1003 95.8903 84.7106 96.4204C83.8189 97.6131 83.3453 99.0664 83.3631 100.555C83.3453 102.044 83.8189 103.498 84.7106 104.69C85.1003 105.221 85.3104 105.861 85.3104 106.519C85.3104 107.177 85.1003 107.818 84.7106 108.348C83.8189 109.541 83.3453 110.994 83.3631 112.483C83.3631 115.843 85.6131 118.565 88.4181 118.565H108.048C110.841 118.565 113.106 115.843 113.106 112.483C113.122 110.994 112.648 109.54 111.756 108.348C111.367 107.817 111.158 107.177 111.158 106.519C111.158 105.862 111.367 105.221 111.756 104.69C112.648 103.498 113.122 102.045 113.106 100.555V100.555C113.122 99.0662 112.648 97.6128 111.756 96.4204C111.367 95.8899 111.158 95.2493 111.158 94.5917C111.158 93.9341 111.367 93.2935 111.756 92.763C112.648 91.5706 113.122 90.1172 113.106 88.628V88.628Z" pathLength="1" style="--i:18"/><path d="M108.32 91.6455C108.32 89.1455 106.77 87.1006 104.858 87.1006H91.4228C89.5128 87.1006 87.9628 89.1355 87.9628 91.6455C87.9471 92.7448 88.2691 93.8225 88.8852 94.733C89.1532 95.1383 89.296 95.6134 89.296 96.0992C89.296 96.5851 89.1532 97.0603 88.8852 97.4656C88.2693 98.3771 87.9474 99.4555 87.9628 100.556C87.9474 101.656 88.2693 102.734 88.8852 103.645C89.1532 104.051 89.296 104.526 89.296 105.012C89.296 105.498 89.1532 105.973 88.8852 106.378C88.2691 107.289 87.9471 108.366 87.9628 109.466V109.466C87.9628 111.966 89.5128 114.01 91.4228 114.01H104.858C106.77 114.01 108.32 111.976 108.32 109.466C108.336 108.366 108.014 107.289 107.398 106.378C107.13 105.973 106.987 105.498 106.987 105.012C106.987 104.526 107.13 104.051 107.398 103.645C108.014 102.734 108.336 101.656 108.32 100.556V100.556C108.336 99.4555 108.014 98.3771 107.398 97.4656C107.13 97.0603 106.987 96.5851 106.987 96.0992C106.987 95.6134 107.13 95.1383 107.398 94.733C108.014 93.8225 108.336 92.7448 108.32 91.6455V91.6455Z" pathLength="1" style="--i:19"/><path d="M103.536 94.6606C103.536 93.0006 102.701 91.6606 101.671 91.6606H94.4209C93.3909 91.6606 92.5559 93.0056 92.5559 94.6606C92.5438 95.3739 92.7161 96.0783 93.0559 96.7056C93.2012 96.9847 93.277 97.2947 93.277 97.6093C93.277 97.9239 93.2012 98.234 93.0559 98.5131C92.7157 99.1394 92.5435 99.843 92.5559 100.556V100.556C92.5435 101.268 92.7157 101.972 93.0559 102.598C93.2012 102.877 93.277 103.187 93.277 103.502C93.277 103.817 93.2012 104.126 93.0559 104.406C92.7161 105.033 92.5438 105.737 92.5559 106.451V106.451C92.5559 108.111 93.3909 109.451 94.4209 109.451H101.671C102.701 109.451 103.536 108.106 103.536 106.451C103.547 105.737 103.375 105.033 103.036 104.406C102.891 104.126 102.815 103.817 102.815 103.502C102.815 103.187 102.891 102.877 103.036 102.598C103.375 101.971 103.547 101.268 103.536 100.556V100.556C103.547 99.8431 103.375 99.1398 103.036 98.5131C102.891 98.234 102.815 97.9239 102.815 97.6093C102.815 97.2947 102.891 96.9847 103.036 96.7056C103.375 96.0779 103.547 95.3738 103.536 94.6606V94.6606Z" pathLength="1" style="--i:20"/><path d="M98.7503 97.6782C98.7503 96.8682 98.6303 96.2107 98.4803 96.2107H97.4328C97.2828 96.2107 97.1628 96.8682 97.1628 97.6782C97.1597 98.0129 97.184 98.3474 97.2353 98.6782C97.2778 98.9708 97.2778 99.268 97.2353 99.5606C97.184 99.8915 97.1597 100.226 97.1628 100.561V100.561C97.1597 100.895 97.184 101.23 97.2353 101.561C97.2778 101.853 97.2778 102.15 97.2353 102.443C97.184 102.774 97.1597 103.108 97.1628 103.443V103.443C97.1628 104.253 97.2828 104.911 97.4328 104.911H98.4803C98.6303 104.911 98.7503 104.253 98.7503 103.443C98.7533 103.108 98.7291 102.774 98.6778 102.443C98.6353 102.15 98.6353 101.853 98.6778 101.561C98.7291 101.23 98.7533 100.895 98.7503 100.561V100.561C98.7533 100.226 98.7291 99.8915 98.6778 99.5606C98.6353 99.268 98.6353 98.9708 98.6778 98.6782C98.7291 98.3474 98.7533 98.0129 98.7503 97.6782V97.6782Z" pathLength="1" style="--i:21"/></svg></div></div>
+          <div class="block">
+            <h3>Breathwork</h3>
+            <p>Build breathwork into your daily ritual. Each is designed to help ground you and build your intuition.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="clarity" aria-labelledby="clarity-title">
+        <h2 id="clarity-title">Your daily dose of clarity</h2>
+        <div class="phone" role="img" aria-label="Mooncircle welcome screen with the moon phases turning in a circle and a Start now button"><img src="img/phone-bg.png" width="375" height="812" alt=""><svg class="lunar-ring" viewBox="0 0 280 420" fill="none" aria-hidden="true"><g><g><g><g><g><circle cx="140" cy="110" r="13" fill="white"/></g><g><circle cx="190" cy="123.397" r="13" fill="#0D1E2D"/><path d="M190 110.397C196.218 110.397 201.259 116.218 201.259 123.397C201.259 130.577 196.218 136.397 190 136.397L189.677 136.394C186.346 136.311 183.169 134.952 180.808 132.59C178.37 130.152 177 126.845 177 123.397C177 119.95 178.37 116.643 180.808 114.205C183.246 111.767 186.552 110.397 190 110.397Z" fill="white"/></g><g><circle cx="226.603" cy="160" r="13" fill="#0D1E2D"/><path d="M226.603 147C230.192 147 233.103 152.82 233.103 160C233.103 167.18 230.192 173 226.603 173L226.279 172.996C222.949 172.913 219.772 171.554 217.41 169.192C214.972 166.754 213.603 163.448 213.603 160C213.603 156.552 214.972 153.246 217.41 150.808C219.848 148.37 223.155 147 226.603 147Z" fill="white"/></g><g><circle cx="240" cy="210" r="13" fill="#0D1E2D"/><path d="M240.061 197.004C241.325 197.182 242.34 202.933 242.34 210C242.34 217.18 241.292 223 240 223L239.677 222.996C236.346 222.913 233.169 221.554 230.808 219.192C228.37 216.754 227 213.448 227 210C227 206.552 228.37 203.246 230.808 200.808C233.246 198.37 236.552 197 240 197L240.061 197.004Z" fill="white"/></g><g><circle cx="226.603" cy="260" r="13" fill="#0D1E2D"/><path d="M226.603 247C223.013 247 220.103 252.82 220.103 260C220.103 267.18 223.013 273 226.603 273C223.155 273 219.848 271.63 217.41 269.192C214.972 266.754 213.603 263.448 213.603 260C213.603 256.552 214.972 253.246 217.41 250.808C219.848 248.37 223.155 247 226.603 247Z" fill="white"/></g><g><circle cx="190" cy="296.603" r="13" fill="#0D1E2D"/><path d="M190 283.603C183.782 283.603 178.741 289.423 178.741 296.603C178.741 303.67 183.626 309.42 189.709 309.599L190 309.603C186.552 309.603 183.246 308.233 180.808 305.795C178.37 303.357 177 300.05 177 296.603C177 293.155 178.37 289.848 180.808 287.41C183.246 284.972 186.552 283.603 190 283.603Z" fill="white"/></g><g style="mix-blend-mode:hard-light"><circle cx="140" cy="310" r="13" fill="#0D1E2D"/></g><g><circle cx="90" cy="296.603" r="13" fill="#0D1E2D"/><path d="M90 283.603C91.7071 283.603 93.3975 283.939 94.9746 284.592C96.5518 285.245 97.9852 286.203 99.1924 287.41C100.4 288.617 101.357 290.051 102.011 291.628C102.664 293.205 103 294.895 103 296.603C103 298.31 102.664 300 102.011 301.577C101.357 303.154 100.4 304.588 99.1924 305.795C97.9852 307.002 96.5518 307.96 94.9746 308.613C93.4962 309.226 91.9182 309.559 90.3203 309.599L90 309.603C96.2178 309.603 101.259 303.782 101.259 296.603C101.259 289.423 96.2178 283.603 90 283.603Z" fill="white"/></g><g><circle cx="53.3975" cy="260" r="13" fill="#0D1E2D"/><path d="M53.3975 247C55.1045 247 56.7949 247.336 58.3721 247.989C59.9493 248.643 61.3827 249.6 62.5898 250.808C63.797 252.015 64.7549 253.448 65.4082 255.025C66.0614 256.603 66.3975 258.293 66.3975 260C66.3975 261.707 66.0614 263.397 65.4082 264.975C64.7549 266.552 63.797 267.985 62.5898 269.192C61.3827 270.4 59.9493 271.357 58.3721 272.011C56.8936 272.623 55.3157 272.957 53.7178 272.996L53.3975 273C56.9873 273 59.8975 267.18 59.8975 260C59.8975 252.82 56.9873 247 53.3975 247Z" fill="white"/></g><g><circle cx="40" cy="210" r="13" fill="#0D1E2D"/><path d="M40.3203 197.004C41.9182 197.043 43.4962 197.377 44.9746 197.989C46.5518 198.643 47.9852 199.6 49.1924 200.808C50.3995 202.015 51.3574 203.448 52.0107 205.025C52.664 206.603 53 208.293 53 210C53 211.707 52.664 213.397 52.0107 214.975C51.3574 216.552 50.3995 217.985 49.1924 219.192C47.9852 220.4 46.5518 221.357 44.9746 222.011C43.4962 222.623 41.9182 222.957 40.3203 222.996L40 223L39.9395 222.996C38.675 222.818 37.6602 217.067 37.6602 210C37.6602 202.82 38.7077 197 40 197L40.3203 197.004Z" fill="white"/></g><g><circle cx="53.3975" cy="160" r="13" fill="#0D1E2D"/><path d="M53.7178 147.004C55.3157 147.043 56.8936 147.377 58.3721 147.989C59.9493 148.643 61.3827 149.6 62.5898 150.808C63.797 152.015 64.7549 153.448 65.4082 155.025C66.0614 156.603 66.3975 158.293 66.3975 160C66.3975 161.707 66.0614 163.397 65.4082 164.975C64.7549 166.552 63.797 167.985 62.5898 169.192C61.3827 170.4 59.9493 171.357 58.3721 172.011C56.8936 172.623 55.3157 172.957 53.7178 172.996L53.3975 173C49.8076 173 46.8975 167.18 46.8975 160C46.8975 152.82 49.8076 147 53.3975 147L53.7178 147.004Z" fill="white"/></g><g><circle cx="90" cy="123.397" r="13" fill="#0D1E2D"/><path d="M90.3203 110.401C91.9182 110.441 93.4962 110.774 94.9746 111.387C96.5518 112.04 97.9852 112.998 99.1924 114.205C100.4 115.412 101.357 116.846 102.011 118.423C102.664 120 103 121.69 103 123.397C103 125.105 102.664 126.795 102.011 128.372C101.357 129.949 100.4 131.383 99.1924 132.59C97.9852 133.797 96.5518 134.755 94.9746 135.408C93.4962 136.021 91.9182 136.354 90.3203 136.394L90 136.397C83.7822 136.397 78.7412 130.577 78.7412 123.397C78.7412 116.218 83.7822 110.397 90 110.397L90.3203 110.401Z" fill="white"/></g></g></g></g></g></svg></div>
+      </section>
+    </main>
+
+    <section class="subpage" data-view="support" aria-labelledby="support-title" hidden>
+      <h1 id="support-title">Support</h1>
+      <p>Questions, bugs or feedback? Email us and we'll reply within a couple of days.</p>
+      <div class="email-box"><a class="addr" href="mailto:hello@mooncircle.app">hello@mooncircle.app</a></div>
+      <h2>Common questions</h2>
+      <dl>
+        <div><dt>When does Mooncircle launch?</dt><dd>We're testing the app now. <a class="inline-link" href="#waitlist">Join the waitlist</a> and you'll hear from us first when it's ready.</dd></div>
+        <div><dt>What's in the app?</dt><dd>A daily tarot reading, the moon calendar with daily forecasts, a private journal for reflecting on your cards, and Intune, four guided breathwork practices: Alternate Nostril, Box Breathing, Three-Part Breath and Humming Bee Breath.</dd></div>
+        <div><dt>How do daily readings work?</dt><dd>Each day you draw a card and get an interpretation tied to the moon's current phase. Your private journal keeps your past readings so you can come back to them.</dd></div>
+        <div><dt>How do I delete my account?</dt><dd>In the app, go to Account, then Profile, then Delete account. This permanently removes your account and profile details. Your journal is stored only on your device, so deleting the app removes it.</dd></div>
+        <div><dt>Where are the privacy policy and terms?</dt><dd>Read our <a class="inline-link" href="/privacy">Privacy Policy</a> and <a class="inline-link" href="/terms">Terms &amp; Conditions</a>.</dd></div>
+      </dl>
+    </section>
+
+    <section class="subpage" data-view="contact" aria-labelledby="contact-title" hidden>
+      <h1 id="contact-title">Contact</h1>
+      <p>For questions, bugs, press, partnerships or feedback, email is the best way to reach us. We reply within a couple of days.</p>
+      <div class="email-box"><a class="addr" href="mailto:hello@mooncircle.app">hello@mooncircle.app</a></div>
+    </section>
+
+    <footer id="site-footer">
+      <div class="foot-top">
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 100 45" fill="none" aria-hidden="true"><use href="#logo-paths"/></svg>
+          <span>A daily tarot practice, aligned with the moon.</span>
+        </div>
+        <div class="foot-links">
+          <a href="#how-it-works">How it works</a>
+          <a href="#support">Support</a>
+          <a href="#contact">Contact</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="#waitlist">Join waitlist</a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 Mooncircle</span>
+        <a href="mailto:hello@mooncircle.app">hello@mooncircle.app</a>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Footer logo: reuse the nav logo's paths
+  const navLogo = document.querySelector("nav .logo");
+  const footLogo = document.querySelector("footer .logo");
+  footLogo.innerHTML = navLogo.innerHTML;
+
+  // Simple hash routes for Support, Contact, Privacy, Terms
+  const views = document.querySelectorAll(".subpage");
+  function route() {
+    const name = location.hash.slice(1);
+    let shown = null;
+    views.forEach(v => { const on = v.dataset.view === name; v.hidden = !on; if (on) shown = v; });
+    document.body.classList.toggle("on-subpage", !!shown);
+    if (shown) { window.scrollTo(0, 0); return; }
+    const target = name && document.getElementById(name);
+    if (target) target.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    else if (name === "top" || !name) window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  route();
+
+  // Breathwork icon: drawn on with a 4-second inhale, like the Intune session screen
+  const breath = document.getElementById("breath");
+  const inhale = () => {
+    breath.classList.add("glow-on");
+    if (reduce) return;
+    breath.classList.remove("draw"); breath.classList.add("reset");
+    void breath.getBoundingClientRect();
+    breath.classList.remove("reset"); breath.classList.add("draw");
+  };
+  const exhale = () => breath.classList.remove("glow-on");
+  breath.addEventListener("mouseenter", inhale); breath.addEventListener("mouseleave", exhale);
+  breath.addEventListener("focus", inhale); breath.addEventListener("blur", exhale);
+  breath.addEventListener("click", () => { if (!window.matchMedia("(hover: hover)").matches) { inhale(); setTimeout(exhale, 4500); } });
+  // On touch devices there is no hover, so breathe on its own while it's on screen: 4s in, 4s out
+  if (!window.matchMedia("(hover: hover)").matches && !reduce) {
+    let breathTimer = null, exhaleTimer = null;
+    const breatheOnce = () => { inhale(); clearTimeout(exhaleTimer); exhaleTimer = setTimeout(exhale, 4500); };
+    new IntersectionObserver(es => {
+      const e = es[es.length - 1];
+      if (e.intersectionRatio >= 0.6) {
+        if (!breathTimer) { breatheOnce(); breathTimer = setInterval(breatheOnce, 8500); }
+      } else if (breathTimer) {
+        clearInterval(breathTimer); breathTimer = null; clearTimeout(exhaleTimer); exhale();
+      }
+    }, { threshold: [0, 0.6] }).observe(breath);
+  }
+
+  // Card flip: hover on desktop, tap or Enter/Space everywhere
+  const flip = document.getElementById("card-flip");
+  const toggleFlip = () => { const on = flip.classList.toggle("flipped"); flip.setAttribute("aria-pressed", String(on)); };
+  flip.addEventListener("click", () => { if (!window.matchMedia("(hover: hover)").matches) toggleFlip(); });
+  flip.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleFlip(); } });
+
+  // Waitlist form (not connected to a mailing list yet)
+  const form = document.getElementById("waitlist-form"), email = document.getElementById("email"), note = document.getElementById("note");
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    note.hidden = false;
+    email.setAttribute("aria-invalid", String(!email.value || !email.validity.valid));
+    if (!email.value || !email.validity.valid) {
+      note.dataset.kind = "error";
+      note.textContent = "Enter an email address like name@example.com.";
+      email.focus();
+      return;
+    }
+    note.dataset.kind = "info";
+    note.textContent = "Thanks! Your spot is saved.";
+  });
+
+  // Starfield: drawn once per resize, fixed behind the page
+  const sc = document.getElementById("stars"), sx = sc.getContext("2d");
+  function rand(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+  function drawStars() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth, h = window.innerHeight;
+    sc.width = w * dpr; sc.height = h * dpr; sx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sx.clearRect(0, 0, w, h);
+    const r = rand(42), n = Math.round(w * h / 1400);
+    for (let i = 0; i < n; i++) {
+      const x = r() * w, y = r() * h, s = [0.45, 0.55, 0.65, 0.8, 1.1][Math.floor(r() * 5)];
+      sx.fillStyle = `rgba(207, 214, 234, ${0.25 + r() * 0.6})`;
+      sx.beginPath(); sx.arc(x, y, s, 0, Math.PI * 2); sx.fill();
+    }
+  }
+  drawStars();
+
+  // 3D moon: NASA LRO color + LOLA elevation, sunlight cycles through the phases
+  const canvas = document.getElementById("moon");
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 100);
+  camera.position.set(0, 0, 9);
+  const loader = new THREE.TextureLoader();
+  const tex = loader.load("img/moon-color-4k.jpg"); tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const bump = loader.load("img/moon-elevation.jpg");
+  const moon = new THREE.Mesh(
+    new THREE.SphereGeometry(1.5, 128, 96),
+    new THREE.MeshStandardMaterial({ map: tex, bumpMap: bump, bumpScale: 0.05, roughness: 1, metalness: 0 })
+  );
+  const NEAR_SIDE = -Math.PI / 2;
+  moon.rotation.y = NEAR_SIDE;
+  scene.add(moon);
+  const sun = new THREE.DirectionalLight(0xfff6e8, 2.6); scene.add(sun);
+  scene.add(new THREE.AmbientLight(0x5a6a99, 0.07)); // earthshine
+
+  function resize() {
+    const s = canvas.parentElement.getBoundingClientRect().width;
+    renderer.setSize(s, s, false);
+  }
+  window.addEventListener("resize", () => { resize(); drawStars(); });
+  resize();
+
+  // Moon cycles illustration: runs through the phases on hover, focus or tap
+  const miniWrap = document.getElementById("mini-moon"), miniCanvas = document.getElementById("mini-canvas");
+  let mini = null;
+  try {
+    const r2 = new THREE.WebGLRenderer({ canvas: miniCanvas, antialias: true, alpha: true });
+    r2.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); r2.setClearColor(0x000000, 0);
+    r2.outputEncoding = THREE.sRGBEncoding; r2.setSize(200, 200, false);
+    const s2 = new THREE.Scene(), c2 = new THREE.PerspectiveCamera(20, 1, 0.1, 100); c2.position.set(0, 0, 9);
+    const m2 = new THREE.Mesh(moon.geometry, moon.material); m2.rotation.y = NEAR_SIDE; s2.add(m2);
+    const sun2 = new THREE.DirectionalLight(0xfff6e8, 2.6); s2.add(sun2); s2.add(new THREE.AmbientLight(0x5a6a99, 0.07));
+    mini = { r2, s2, c2, sun2, phase: 180, target: 180, active: false, visible: true };
+    miniWrap.querySelector("img").hidden = true;
+    const noHover = !window.matchMedia("(hover: hover)").matches;
+    new IntersectionObserver(es => {
+      const e = es[es.length - 1];
+      mini.visible = e.isIntersecting;
+      // On touch devices there is no hover, so cycle on its own while it's on screen
+      if (noHover && !reduce) { if (e.intersectionRatio >= 0.6) start(); else if (mini.active) stop(); }
+    }, { threshold: [0, 0.6] }).observe(miniWrap);
+    const start = () => { mini.active = true; };
+    const stop = () => { mini.active = false; mini.target = Math.ceil((mini.phase - 180) / 360) * 360 + 180; };
+    miniWrap.addEventListener("mouseenter", start); miniWrap.addEventListener("mouseleave", stop);
+    miniWrap.addEventListener("focus", start); miniWrap.addEventListener("blur", stop);
+    miniWrap.addEventListener("click", () => { if (!window.matchMedia("(hover: hover)").matches) (mini.active ? stop : start)(); });
+  } catch (e) { mini = null; }
+  const MINI_MS = 4000; // one lunation per 4 seconds while hovered
+
+  const CYCLE_MS = 40000;      // one full lunation on screen
+  let phase = 120, prev = performance.now(), visible = true;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(canvas);
+  function frame(t) {
+    const dt = Math.min(64, t - prev); prev = t;
+    if (mini && mini.visible) {
+      if (mini.active) mini.phase += dt / MINI_MS * 360;
+      else if (mini.phase < mini.target) mini.phase = Math.min(mini.target, mini.phase + dt / MINI_MS * 360);
+      const t2 = mini.phase * Math.PI / 180;
+      mini.sun2.position.set(Math.sin(t2) * 10, 0.6, -Math.cos(t2) * 10);
+      mini.r2.render(mini.s2, mini.c2);
+    }
+    if (visible) {
+      if (!reduce) {
+        phase += dt / CYCLE_MS * 360;
+        moon.rotation.y = NEAR_SIDE + Math.sin(t * 0.00035) * 0.1;
+        moon.rotation.x = Math.sin(t * 0.00027 + 1.3) * 0.06;
+      }
+      const th = phase * Math.PI / 180;
+      sun.position.set(Math.sin(th) * 10, 0.6, -Math.cos(th) * 10);
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
