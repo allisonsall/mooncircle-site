@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#12110e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500&display=swap">
-<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+<style>*,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0}[hidden]{display:none!important}</style>
 <style>
 /* Layout: built from the Figma frame "Mooncircle Landing (desktop)". Night sky behind everything, a real 3D moon behind the hero headline, waitlist card, three-column features, the app screen, footer. 1240px content width, 160px between sections. Single dark brand theme by choice. */
 :root {
@@ -30,7 +30,7 @@
 html { background: var(--off-black); }
 body { background: var(--off-black); color: var(--white); font-family: var(--f-body); font-size: 16px; line-height: 1.55; overflow-x: hidden; }
 #stars { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
-.page { position: relative; z-index: 1; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { position: relative; z-index: 1; overflow-x: clip; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .wrap { max-width: var(--content); margin: 0 auto; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
@@ -85,7 +85,8 @@ nav { display: flex; align-items: center; justify-content: space-between; gap: 2
 .field label { font-size: 15px; }
 .waitlist .btn { justify-self: center; }
 .waitlist .btn[disabled] { opacity: .6; cursor: progress; }
-.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.hp { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.hp input { font-size: 16px; }
 .note { margin: 0; font-size: 14px; text-align: center; }
 .note[data-kind="error"] { color: #b3261e; }
 
@@ -121,7 +122,7 @@ nav { display: flex; align-items: center; justify-content: space-between; gap: 2
 /* Clarity */
 .clarity { margin-top: var(--section); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 56px; }
 .clarity h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 40px; line-height: 1.3; text-align: center; text-wrap: balance; }
-.phone { position: relative; width: 375px; max-width: 100%; }
+.phone { position: relative; width: 375px; max-width: 100%; overflow: hidden; border-radius: 32px; contain: paint; }
 .phone > img { width: 100%; height: auto; }
 .lunar-ring { position: absolute; left: 12.5333%; top: 24.1379%; width: 74.6667%; height: 51.7241%; transform-origin: 50% 50%; animation: lunar-spin 48s linear infinite; }
 @keyframes lunar-spin { to { transform: rotate(360deg); } }
